@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit — Cross-Platform Messenger</title>
+  <meta name="description" content="Download Orbit Messenger for Linux, Windows, and Android. Fast, private messaging and voice/video calling." />
+  <meta property="og:title" content="Orbit — Cross-Platform Messenger" />
+  <meta property="og:description" content="Download Orbit for Linux, Windows, and Android." />
+  <meta property="og:image" content="https://orbit-site-woad.vercel.app/preview.png" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111113;
+      --border: #242429;
+      --border-strong: #3a3a42;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --btn-bg: #fafafa;
+      --btn-fg: #09090b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: 15px;
+    }
+    .mark {
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--text);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    nav {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    nav a:hover { color: var(--text); }
+
+    .hero {
+      padding: 64px 0 48px;
+    }
+    .version-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      max-width: 680px;
+    }
+    .lead {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 520px;
+    }
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .meta-sub {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .preview-frame {
+      margin: 12px 0 64px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      margin-bottom: 16px;
+    }
+    .downloads {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .dl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dl-row:last-child { border-bottom: 0; }
+    .dl-row.is-os { background: #16161a; }
+    .os-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .os-name {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .os-badge {
+      display: none;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .dl-row.is-os .os-badge { display: inline-block; }
+    .dl-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dl-btn:hover {
+      border-color: var(--border-strong);
+      background: #18181c;
+    }
+    .dl-size {
+      color: var(--dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    footer {
+      margin-top: 72px;
+      padding: 28px 0 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    footer a:hover { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="mark">o</span> Orbit</div>
+      <nav>
+        <a href="#downloads">Downloads</a>
+        <a href="https://github.com/GOJO786-xrz/orbit-site/releases" target="_blank" rel="noreferrer">Releases</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="version-line" id="version-line">LOADING LATEST RELEASE</p>
+        <h1>Messaging and calls, without the noise.</h1>
+        <p class="lead">Native desktop and mobile builds for Linux, Windows, and Android. Lightweight, direct, and built for everyday conversations.</p>
+        <div class="actions">
+          <a id="primary-dl" class="btn-primary" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">Download Orbit</a>
+          <a class="btn-secondary" href="#downloads">All platforms</a>
+        </div>
+        <p class="meta-sub" id="primary-meta">Fetching latest installers from GitHub Releases...</p>
+      </section>
+
+      <div class="preview-frame" id="preview-wrap">
+        <img src="./preview.png" alt="Orbit Messenger desktop interface" onerror="document.getElementById('preview-wrap').style.display='none'" />
+      </div>
+
+      <section id="downloads">
+        <p class="section-title">Downloads</p>
+        <div class="downloads">
+          <div class="dl-row" data-os="linux">
+            <div class="os-info">
+              <span class="os-name">Linux (x64)</span>
+              <span class="os-badge">Your OS</span>
+            </div>
+            <div class="dl-links">
+              <a class="dl-btn" id="dl-appimage" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">.AppImage <span class="dl-size" id="sz-appimage">Releases</span></a>
+              <a class="dl-btn" id="dl-deb" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">.deb <span class="dl-size" id="sz-deb">Releases</span></a>
+            </div>
+          </div>
+
+          <div class="dl-row" data-os="windows">
+            <div class="os-info">
+              <span class="os-name">Windows (x64)</span>
+              <span class="os-badge">Your OS</span>
+            </div>
+            <div class="dl-links">
+              <a class="dl-btn" id="dl-exe" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">Installer (.exe) <span class="dl-size" id="sz-exe">Releases</span></a>
+            </div>
+          </div>
+
+          <div class="dl-row" data-os="android">
+            <div class="os-info">
+              <span class="os-name">Android</span>
+              <span class="os-badge">Your OS</span>
+            </div>
+            <div class="dl-links">
+              <a class="dl-btn" id="dl-apk" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">APK (.apk) <span class="dl-size" id="sz-apk">Releases</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Orbit Messenger</span>
+      <a href="https://github.com/GOJO786-xrz/orbit-site/releases" target="_blank" rel="noreferrer">github.com/GOJO786-xrz/orbit-site</a>
+    </footer>
+  </div>
+
+  <script>
+    const REPO = 'GOJO786-xrz/orbit-site';
+    const FALLBACK = `https://github.com/${REPO}/releases/latest`;
+
+    function detectOS() {
+      const ua = navigator.userAgent || '';
+      if (/android/i.test(ua)) return 'android';
+      if (/win/i.test(ua)) return 'windows';
+      if (/linux/i.test(ua)) return 'linux';
+      return 'other';
+    }
+
+    function fmtSize(bytes) {
+      return bytes ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : 'Releases';
+    }
+
+    const os = detectOS();
+    const row = document.querySelector(`.dl-row[data-os="${os}"]`);
+    if (row) row.classList.add('is-os');
+
+    fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+      .then((r) => {
+        if (!r.ok) throw new Error('GitHub API error');
+        return r.json();
+      })
+      .then((rel) => {
+        const tag = rel.tag_name || 'latest';
+        document.getElementById('version-line').textContent = `ORBIT ${tag.toUpperCase()}`;
+
+        const assets = rel.assets || [];
+        const find = (ext) => assets.find((a) => a.name.toLowerCase().endsWith(ext));
+
+        const appimage = find('.appimage');
+        const deb = find('.deb');
+        const exe = find('.exe');
+        const apk = find('.apk');
+
+        const wire = (id, szId, asset) => {
+          if (!asset) return;
+          document.getElementById(id).href = asset.browser_download_url;
+          document.getElementById(szId).textContent = fmtSize(asset.size);
+        };
+
+        wire('dl-appimage', 'sz-appimage', appimage);
+        wire('dl-deb', 'sz-deb', deb);
+        wire('dl-exe', 'sz-exe', exe);
+        wire('dl-apk', 'sz-apk', apk);
+
+        const primary = document.getElementById('primary-dl');
+        const meta = document.getElementById('primary-meta');
+
+        if (os === 'linux' && appimage) {
+          primary.href = appimage.browser_download_url;
+          primary.textContent = 'Download for Linux (.AppImage)';
+          meta.textContent = `${tag} · ${appimage.name} · ${fmtSize(appimage.size)}`;
+        } else if (os === 'windows' && exe) {
+          primary.href = exe.browser_download_url;
+          primary.textContent = 'Download for Windows (.exe)';
+          meta.textContent = `${tag} · ${exe.name} · ${fmtSize(exe.size)}`;
+        } else if (os === 'android' && apk) {
+          primary.href = apk.browser_download_url;
+          primary.textContent = 'Download for Android (.apk)';
+          meta.textContent = `${tag} · ${apk.name} · ${fmtSize(apk.size)}`;
+        } else {
+          primary.href = FALLBACK;
+          primary.textContent = `Download Orbit ${tag}`;
+          meta.textContent = `${tag} · Available for Linux, Windows, and Android`;
+        }
+      })
+      .catch(() => {
+        document.getElementById('version-line').textContent = 'ORBIT MESSENGER';
+        document.getElementById('primary-meta').textContent = 'View all installers on GitHub Releases.';
+      });
+  </script>
+</body>
+</html>
