@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orbit — Cross-Platform Messenger</title>
-  <meta name="description" content="Download Orbit Messenger for Linux, Windows, and Android. Fast, private messaging and voice/video calling." />
-  <meta property="og:title" content="Orbit — Cross-Platform Messenger" />
-  <meta property="og:description" content="Download Orbit for Linux, Windows, and Android." />
-  <meta property="og:image" content="https://orbit-site-woad.vercel.app/preview.png" />
-  <meta property="og:type" content="website" />
+  <title>Orbit — Fast Cross-Platform Messenger</title>
+  <meta name="description" content="Download Orbit Messenger for Linux, Windows, and Android. Lightweight native messaging and low-latency voice & video calls." />
   <style>
     :root {
       --bg: #07060f;
       --surface: rgba(255, 255, 255, 0.035);
-      --surface-hover: rgba(255, 255, 255, 0.06);
+      --surface-hover: rgba(255, 255, 255, 0.065);
       --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(148, 134, 255, 0.45);
+      --border-strong: rgba(148, 134, 255, 0.5);
       --text: #f5f5fa;
       --muted: #a1a1b8;
       --dim: #6f7087;
@@ -25,7 +21,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    html, body {
+    body {
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -34,28 +30,74 @@
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 
-    /* Ambient cosmic glow */
+    /* Top scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--violet), var(--mint));
+      box-shadow: 0 0 12px rgba(124, 108, 240, 0.7);
+      transition: width 0.08s linear;
+    }
+
+    /* Animated ambient cosmic glow */
     .bg-glow {
       position: fixed;
-      inset: 0;
+      inset: -15%;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(60% 45% at 50% -5%, rgba(124, 108, 240, 0.24), transparent 70%),
-        radial-gradient(35% 35% at 85% 22%, rgba(92, 214, 169, 0.12), transparent 70%),
-        radial-gradient(35% 35% at 15% 40%, rgba(124, 108, 240, 0.1), transparent 70%);
+        radial-gradient(45% 38% at 50% 8%, rgba(124, 108, 240, 0.25), transparent 70%),
+        radial-gradient(32% 32% at 84% 26%, rgba(92, 214, 169, 0.14), transparent 70%),
+        radial-gradient(34% 34% at 16% 52%, rgba(124, 108, 240, 0.13), transparent 70%);
+      animation: driftGlow 16s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes driftGlow {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(-1.5%, 2%, 0) scale(1.04); }
+      100% { transform: translate3d(1.5%, -1.5%, 0) scale(1.02); }
+    }
+
+    /* Scroll reveal system */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--delay, 0ms);
+      will-change: opacity, transform;
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Hero load stagger */
+    .hero-anim {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: heroRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+    @keyframes heroRise {
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .wrap {
       position: relative;
       z-index: 1;
-      max-width: 1020px;
+      max-width: 1040px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Sticky glass navbar */
     header {
       position: sticky;
       top: 14px;
@@ -66,10 +108,16 @@
       justify-content: space-between;
       padding: 12px 18px;
       border-radius: 16px;
-      background: rgba(13, 12, 24, 0.72);
+      background: rgba(13, 12, 24, 0.74);
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    header.scrolled {
+      background: rgba(10, 9, 20, 0.9);
+      border-color: rgba(148, 134, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
     .brand {
       display: flex;
@@ -94,12 +142,11 @@
     nav {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
       font-size: 13px;
       color: var(--muted);
     }
-    nav a { transition: color 0.15s; }
-    nav a:hover { color: var(--text); }
+    nav a:hover, nav button:hover { color: var(--text); }
     .nav-cta {
       padding: 7px 14px;
       border-radius: 9px;
@@ -108,17 +155,17 @@
       color: #e9e6ff;
       font-weight: 600;
       font-size: 12px;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
     }
     .nav-cta:hover {
       background: rgba(124, 108, 240, 0.28);
       border-color: rgba(165, 152, 255, 0.6);
+      transform: translateY(-1px);
     }
 
-    /* Centered Hero */
     .hero {
       text-align: center;
-      padding: 76px 0 44px;
+      padding: 74px 0 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -144,13 +191,18 @@
       border-radius: 50%;
       background: var(--mint);
       box-shadow: 0 0 10px var(--mint);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
     }
     h1 {
       font-size: clamp(36px, 6vw, 60px);
       font-weight: 700;
       letter-spacing: -0.04em;
       line-height: 1.06;
-      max-width: 760px;
+      max-width: 780px;
       background: linear-gradient(180deg, #ffffff 30%, #b7b3d6 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -164,7 +216,7 @@
       margin-top: 18px;
       color: var(--muted);
       font-size: 16px;
-      max-width: 540px;
+      max-width: 560px;
     }
     .actions {
       margin-top: 30px;
@@ -184,11 +236,11 @@
       padding: 13px 24px;
       border-radius: 12px;
       box-shadow: 0 10px 30px rgba(124, 108, 240, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition: transform 0.18s, box-shadow 0.18s;
     }
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(124, 108, 240, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 14px 36px rgba(124, 108, 240, 0.56);
     }
     .btn-secondary {
       display: inline-flex;
@@ -199,11 +251,12 @@
       border-radius: 12px;
       font-size: 14px;
       color: var(--text);
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.18s, border-color 0.18s, transform 0.18s;
     }
     .btn-secondary:hover {
       background: var(--surface-hover);
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
     }
     .meta-sub {
       margin-top: 14px;
@@ -212,17 +265,34 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    /* Preview Showcase */
+    .trust-strip {
+      margin: 24px auto 44px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .trust-item { display: inline-flex; align-items: center; gap: 7px; }
+    .trust-item b { color: var(--mint); font-weight: 600; }
+
+    /* Showcase with scroll parallax + hover 3D tilt */
+    .preview-stage {
+      perspective: 1200px;
+      margin: 0 0 92px;
+    }
     .preview-shell {
-      position: relative;
-      margin: 18px 0 88px;
       padding: 10px;
       border-radius: 20px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
       border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow:
-        0 30px 90px rgba(0, 0, 0, 0.7),
-        0 0 80px rgba(124, 108, 240, 0.18);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 80px rgba(124, 108, 240, 0.18);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease-out, box-shadow 0.25s ease;
+    }
+    .preview-shell:hover {
+      box-shadow: 0 34px 96px rgba(0, 0, 0, 0.78), 0 0 95px rgba(124, 108, 240, 0.28);
     }
     .window-bar {
       display: flex;
@@ -235,8 +305,7 @@
     .dot.y { background: #febc2e; }
     .dot.g { background: #28c840; }
     .window-title {
-      margin-left: auto;
-      margin-right: auto;
+      margin: 0 auto;
       font-size: 11px;
       color: var(--dim);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -249,10 +318,8 @@
       border: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    /* Section Headings */
-    .section-head {
-      margin-bottom: 24px;
-    }
+    section.block { margin-bottom: 92px; }
+    .section-head { margin-bottom: 24px; }
     .eyebrow {
       font-size: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -267,25 +334,42 @@
       letter-spacing: -0.03em;
     }
 
-    /* Feature Bento Grid */
-    .features {
-      margin-bottom: 88px;
-    }
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
+
+    /* Spotlight hover cards */
+    .spotlight {
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(148, 134, 255, 0.16),
+        transparent 70%
+      );
+    }
+    .spotlight:hover::before { opacity: 1; }
+
     .card {
       padding: 24px;
       border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+      transition: transform 0.22s, border-color 0.22s, background 0.22s;
     }
     .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(148, 134, 255, 0.35);
+      transform: translateY(-4px);
+      border-color: rgba(148, 134, 255, 0.4);
       background: var(--surface-hover);
     }
     .card-icon {
@@ -305,24 +389,89 @@
       border-color: rgba(92, 214, 169, 0.25);
       color: var(--mint);
     }
-    .card h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
+    .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+    /* Premium Promo Banner (ORBITXOXO) */
+    .promo-card {
+      padding: 32px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(124, 108, 240, 0.18), rgba(92, 214, 169, 0.08) 65%, rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(148, 134, 255, 0.35);
+      box-shadow: 0 20px 60px rgba(124, 108, 240, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
     }
-    .card p {
-      font-size: 13.5px;
+    .promo-copy { max-width: 560px; }
+    .promo-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mint);
+      background: rgba(92, 214, 169, 0.12);
+      border: 1px solid rgba(92, 214, 169, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .promo-copy h2 {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+    .promo-copy p {
+      font-size: 14px;
       color: var(--muted);
       line-height: 1.6;
     }
-
-    /* Downloads Grid */
-    .dl-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+    .promo-action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
     }
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px 10px 18px;
+      border-radius: 13px;
+      background: rgba(7, 6, 15, 0.78);
+      border: 1px dashed rgba(165, 152, 255, 0.55);
+    }
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #fff;
+    }
+    .copy-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #8b7cf6, #6957e2);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .copy-btn:hover { transform: translateY(-1px); }
+    .copy-btn.copied {
+      background: linear-gradient(135deg, #3bbf8e, #2a9d73);
+    }
+    .promo-note {
+      font-size: 11.5px;
+      color: var(--dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Downloads */
     .dl-card {
       padding: 24px;
       border-radius: 16px;
@@ -331,28 +480,17 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      transition: border-color 0.2s, background 0.2s;
+      transition: transform 0.22s, border-color 0.22s;
     }
+    .dl-card:hover { transform: translateY(-3px); }
     .dl-card.is-os {
       background: linear-gradient(180deg, rgba(124, 108, 240, 0.13), rgba(255, 255, 255, 0.03));
       border-color: var(--border-strong);
       box-shadow: 0 0 40px rgba(124, 108, 240, 0.12);
     }
-    .dl-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .os-name {
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .os-sub {
-      font-size: 12px;
-      color: var(--dim);
-      margin-top: 2px;
-    }
+    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .os-name { font-size: 17px; font-weight: 600; }
+    .os-sub { font-size: 12px; color: var(--dim); margin-top: 2px; }
     .os-badge {
       display: none;
       font-size: 10px;
@@ -366,12 +504,7 @@
       border-radius: 999px;
     }
     .dl-card.is-os .os-badge { display: inline-block; }
-    .dl-links {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: auto;
-    }
+    .dl-links { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
     .dl-btn {
       display: flex;
       align-items: center;
@@ -382,12 +515,11 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       background: rgba(7, 6, 15, 0.65);
-      color: var(--text);
       transition: border-color 0.15s, background 0.15s, transform 0.15s;
     }
     .dl-btn:hover {
       border-color: var(--border-strong);
-      background: rgba(124, 108, 240, 0.14);
+      background: rgba(124, 108, 240, 0.16);
       transform: translateY(-1px);
     }
     .dl-size {
@@ -396,93 +528,242 @@
       font-size: 11px;
     }
 
+    /* FAQ */
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    details.faq-item {
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    details.faq-item:hover { background: var(--surface-hover); }
+    details.faq-item[open] { border-color: rgba(148, 134, 255, 0.38); }
+    details.faq-item summary {
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    details.faq-item summary::after {
+      content: "+";
+      color: var(--violet-soft);
+      font-size: 18px;
+      font-weight: 400;
+    }
+    details.faq-item[open] summary::after { content: "−"; }
+    details.faq-item p {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    details.faq-item code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: var(--violet-soft);
+      background: rgba(124, 108, 240, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Footer */
     footer {
-      margin-top: 84px;
-      padding: 28px 0 44px;
+      margin-top: 64px;
+      padding: 44px 0 40px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 32px;
+    }
+    .footer-desc { margin-top: 10px; font-size: 13px; color: var(--dim); max-width: 280px; }
+    .footer-col h4 {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-col a:hover, .footer-col button:hover { color: var(--text); }
+    .footer-bottom {
+      padding-top: 20px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 12px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--dim);
     }
-    footer a:hover { color: var(--text); }
 
-    @media (max-width: 780px) {
-      .grid-3, .dl-grid { grid-template-columns: 1fr; }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 3, 10, 0.78);
+      backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 18px;
+      background: #100f1c;
+      border: 1px solid rgba(148, 134, 255, 0.3);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { font-size: 18px; font-weight: 700; }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--border-strong); }
+    .modal-body p { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.65; }
+
+    @media (max-width: 820px) {
+      .grid-3, .footer-grid { grid-template-columns: 1fr; }
       header { top: 8px; padding: 10px 14px; }
-      nav a.hide-sm { display: none; }
-      .hero { padding: 52px 0 32px; }
+      nav .hide-sm { display: none; }
+      .hero { padding: 48px 0 28px; }
+      .promo-action { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-glow, .pill-dot, .hero-anim { animation: none !important; opacity: 1 !important; transform: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scroll-progress"></div>
   <div class="bg-glow"></div>
 
   <div class="wrap">
-    <header>
-      <div class="brand"><span class="mark">o</span> Orbit</div>
+    <header id="site-header">
+      <a href="#" class="brand"><span class="mark">o</span> Orbit</a>
       <nav>
         <a href="#features" class="hide-sm">Features</a>
+        <a href="#premium" class="hide-sm">Premium Trial</a>
         <a href="#downloads" class="hide-sm">Downloads</a>
-        <a href="https://github.com/GOJO786-xrz/orbit-site/releases" target="_blank" rel="noreferrer" class="nav-cta">Releases ↗</a>
+        <a href="#faq" class="hide-sm">FAQ</a>
+        <button type="button" class="hide-sm" data-modal="about">About</button>
+        <a href="https://github.com/GOJO786-xrz/orbit-site/releases" target="_blank" rel="noreferrer" class="nav-cta">GitHub Releases ↗</a>
       </nav>
     </header>
 
     <main>
       <section class="hero">
-        <div class="pill"><span class="pill-dot"></span><span id="version-line">LOADING LATEST RELEASE</span></div>
-        <h1>Messaging and calls,<br /><span>without the noise.</span></h1>
-        <p class="lead">Native desktop and mobile builds for Linux, Windows, and Android. Fast, lightweight, and built for everyday conversations.</p>
-        <div class="actions">
+        <div class="pill hero-anim" style="--delay: 40ms"><span class="pill-dot"></span><span id="version-line">LOADING LATEST RELEASE</span></div>
+        <h1 class="hero-anim" style="--delay: 120ms">Messaging and calls,<br /><span>without the noise.</span></h1>
+        <p class="lead hero-anim" style="--delay: 200ms">Native builds for Linux, Windows, and Android. Fast, lightweight, and built for everyday conversations without desktop bloat.</p>
+        <div class="actions hero-anim" style="--delay: 280ms">
           <a id="primary-dl" class="btn-primary" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">Download Orbit</a>
           <a class="btn-secondary" href="#downloads">All platforms</a>
         </div>
-        <p class="meta-sub" id="primary-meta">Fetching latest installers from GitHub Releases...</p>
+        <p class="meta-sub hero-anim" style="--delay: 340ms" id="primary-meta">Fetching latest installers from GitHub Releases...</p>
       </section>
 
-      <div class="preview-shell" id="preview-wrap">
-        <div class="window-bar">
-          <span class="dot r"></span>
-          <span class="dot y"></span>
-          <span class="dot g"></span>
-          <span class="window-title">Orbit Desktop</span>
-        </div>
-        <img src="./preview.png" alt="Orbit Messenger desktop interface" onerror="document.getElementById('preview-wrap').style.display='none'" />
+      <div class="trust-strip hero-anim" style="--delay: 400ms">
+        <span class="trust-item"><b>✓</b> Native Tauri v2 Desktop</span>
+        <span class="trust-item"><b>✓</b> Public GitHub Releases</span>
+        <span class="trust-item"><b>✓</b> Linux, Windows &amp; Android</span>
+        <span class="trust-item"><b>✓</b> No Ads or Trackers</span>
       </div>
 
-      <section class="features" id="features">
-        <div class="section-head">
+      <div class="preview-stage reveal" id="preview-wrap">
+        <div class="preview-shell" id="tilt-card">
+          <div class="window-bar">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+            <span class="window-title">Orbit Desktop</span>
+          </div>
+          <img src="./preview.png" alt="Orbit Messenger interface" onerror="document.getElementById('preview-wrap').style.display='none'" />
+        </div>
+      </div>
+
+      <section class="block" id="features">
+        <div class="section-head reveal">
           <p class="eyebrow">Why Orbit</p>
           <h2>Built to stay out of your way.</h2>
         </div>
         <div class="grid-3">
-          <div class="card">
+          <div class="card spotlight reveal" style="--delay: 60ms">
             <div class="card-icon">⚡</div>
             <h3>Lightweight Native App</h3>
-            <p>Packaged with Tauri for low memory usage and instant startup — no bloated desktop containers slowing down your system.</p>
+            <p>Packaged with Tauri for low RAM usage and fast startup—skipping heavy bundled browser runtimes.</p>
           </div>
-          <div class="card">
+          <div class="card spotlight reveal" style="--delay: 150ms">
             <div class="card-icon mint">◉</div>
-            <h3>Crystal-Clear Calls</h3>
-            <p>Jump straight from text to low-latency voice and video rooms with a single click, right inside your conversation.</p>
+            <h3>Voice &amp; Video Calls</h3>
+            <p>Jump straight from chat into low-latency voice and video calls with one click inside your conversation.</p>
           </div>
-          <div class="card">
+          <div class="card spotlight reveal" style="--delay: 240ms">
             <div class="card-icon">✦</div>
-            <h3>Flexible Workspace</h3>
-            <p>Arrange your Messages, Chat, and Overview cards the way you work — synced cleanly across desktop and Android.</p>
+            <h3>Flexible Card Workspace</h3>
+            <p>Toggle and arrange Messages, Chat, and Overview cards the way you work across Linux, Windows, and Android.</p>
           </div>
         </div>
       </section>
 
-      <section id="downloads">
-        <div class="section-head">
+      <section class="block reveal" id="premium">
+        <div class="promo-card spotlight">
+          <div class="promo-copy">
+            <span class="promo-badge">Free Early-Access Pass</span>
+            <h2>Try Orbit Premium free for 7 days.</h2>
+            <p>Core Orbit is completely free. Want to unlock Premium perks early? Redeem the code inside the Orbit web or desktop app—no card or billing details required.</p>
+          </div>
+          <div class="promo-action">
+            <div class="code-box">
+              <span class="code-text" id="promo-code">ORBITXOXO</span>
+              <button type="button" class="copy-btn" id="copy-code">Copy code</button>
+            </div>
+            <span class="promo-note">7 days Premium · Redeemable once per account</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="downloads">
+        <div class="section-head reveal">
           <p class="eyebrow">Downloads</p>
           <h2>Get Orbit on your device.</h2>
         </div>
-        <div class="dl-grid">
-          <div class="dl-card" data-os="linux">
+        <div class="grid-3">
+          <div class="dl-card spotlight reveal" style="--delay: 60ms" data-os="linux">
             <div class="dl-top">
               <div>
                 <div class="os-name">Linux</div>
@@ -493,16 +774,16 @@
             <div class="dl-links">
               <a class="dl-btn" id="dl-appimage" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">
                 <span>AppImage</span>
-                <span class="dl-size" id="sz-appimage">Releases</span>
+                <span class="dl-size" id="sz-appimage">GitHub Releases</span>
               </a>
               <a class="dl-btn" id="dl-deb" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">
                 <span>Debian / Ubuntu (.deb)</span>
-                <span class="dl-size" id="sz-deb">Releases</span>
+                <span class="dl-size" id="sz-deb">GitHub Releases</span>
               </a>
             </div>
           </div>
 
-          <div class="dl-card" data-os="windows">
+          <div class="dl-card spotlight reveal" style="--delay: 150ms" data-os="windows">
             <div class="dl-top">
               <div>
                 <div class="os-name">Windows</div>
@@ -513,40 +794,234 @@
             <div class="dl-links">
               <a class="dl-btn" id="dl-exe" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">
                 <span>Installer (.exe)</span>
-                <span class="dl-size" id="sz-exe">Releases</span>
+                <span class="dl-size" id="sz-exe">GitHub Releases</span>
               </a>
             </div>
           </div>
 
-          <div class="dl-card" data-os="android">
+          <div class="dl-card spotlight reveal" style="--delay: 240ms" data-os="android">
             <div class="dl-top">
               <div>
                 <div class="os-name">Android</div>
-                <div class="os-sub">Direct APK sideload</div>
+                <div class="os-sub">Direct APK install</div>
               </div>
               <span class="os-badge">Your OS</span>
             </div>
             <div class="dl-links">
               <a class="dl-btn" id="dl-apk" href="https://github.com/GOJO786-xrz/orbit-site/releases/latest">
                 <span>Android (.apk)</span>
-                <span class="dl-size" id="sz-apk">Releases</span>
+                <span class="dl-size" id="sz-apk">GitHub Releases</span>
               </a>
             </div>
           </div>
         </div>
       </section>
+
+      <section class="block" id="faq">
+        <div class="section-head reveal">
+          <p class="eyebrow">FAQ</p>
+          <h2>Common questions.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item reveal" style="--delay: 40ms">
+            <summary>Is Orbit free to use? How does Orbit Premium work?</summary>
+            <p>Core messaging, group chats, and voice/video calls are completely free. While Orbit is in early access, you can unlock 7 days of Orbit Premium for free by redeeming <code>ORBITXOXO</code> inside the app (one redemption per account, no payment required).</p>
+          </details>
+          <details class="faq-item reveal" style="--delay: 100ms">
+            <summary>How do I install the Android APK?</summary>
+            <p>Download <code>Orbit.apk</code> on your Android device, open the file from your Downloads folder, and allow "Install unknown apps" for your browser when prompted.</p>
+          </details>
+          <details class="faq-item reveal" style="--delay: 160ms">
+            <summary>Which Linux build should I pick — .AppImage or .deb?</summary>
+            <p>Pick <strong>.deb</strong> if you use Ubuntu, Debian, Linux Mint, or Zorin OS for system integration. Pick <strong>.AppImage</strong> for a portable single-file build on any distro.</p>
+          </details>
+          <details class="faq-item reveal" style="--delay: 220ms">
+            <summary>Where are the installers hosted?</summary>
+            <p>All desktop and Android installers are published and served directly from our public GitHub Releases page.</p>
+          </details>
+        </div>
+      </section>
     </main>
 
-    <footer>
-      <span>Orbit Messenger</span>
-      <a href="https://github.com/GOJO786-xrz/orbit-site/releases" target="_blank" rel="noreferrer">github.com/GOJO786-xrz/orbit-site</a>
+    <footer class="reveal">
+      <div class="footer-grid">
+        <div>
+          <div class="brand"><span class="mark">o</span> Orbit</div>
+          <p class="footer-desc">Lightweight cross-platform messaging and calls for Linux, Windows, and Android.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#premium">Premium Trial</a></li>
+            <li><a href="#downloads">Downloads</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><button type="button" data-modal="about">About</button></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Releases</h4>
+          <ul>
+            <li><a href="https://github.com/GOJO786-xrz/orbit-site/releases" target="_blank" rel="noreferrer">GitHub Releases</a></li>
+            <li><a href="https://github.com/GOJO786-xrz" target="_blank" rel="noreferrer">GitHub Profile</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><button type="button" data-modal="privacy">Privacy Policy</button></li>
+            <li><button type="button" data-modal="terms">Terms of Service</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Orbit Messenger</span>
+        <span>Built for Linux, Windows &amp; Android</span>
+      </div>
     </footer>
+  </div>
+
+  <!-- Info / Legal Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modal-title">Info</h3>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
   </div>
 
   <script>
     const REPO = 'GOJO786-xrz/orbit-site';
     const FALLBACK = `https://github.com/${REPO}/releases/latest`;
 
+    // 1. Scroll-triggered reveals
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      revealEls.forEach((el) => io.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('in-view'));
+    }
+
+    // 2. Scroll progress bar, sticky header state & subtle preview parallax
+    const progressEl = document.getElementById('scroll-progress');
+    const headerEl = document.getElementById('site-header');
+    const previewWrap = document.getElementById('preview-wrap');
+    const tilt = document.getElementById('tilt-card');
+    let hoverTilt = { rx: 0, ry: 0 };
+
+    function updateScrollEffects() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      progressEl.style.width = pct + '%';
+      headerEl.classList.toggle('scrolled', scrollTop > 20);
+
+      if (previewWrap && tilt) {
+        const rect = previewWrap.getBoundingClientRect();
+        const centerOffset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+        const shiftY = Math.max(-18, Math.min(18, centerOffset * -24));
+        tilt.style.transform = `translateY(${shiftY.toFixed(1)}px) rotateX(${hoverTilt.rx}deg) rotateY(${hoverTilt.ry}deg)`;
+      }
+    }
+    window.addEventListener('scroll', updateScrollEffects, { passive: true });
+    updateScrollEffects();
+
+    // 3. Hover 3D tilt on preview frame
+    if (tilt && window.matchMedia('(pointer: fine)').matches) {
+      tilt.addEventListener('mousemove', (e) => {
+        const r = tilt.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        hoverTilt = { rx: Number((-y * 5).toFixed(2)), ry: Number((x * 5).toFixed(2)) };
+        updateScrollEffects();
+      });
+      tilt.addEventListener('mouseleave', () => {
+        hoverTilt = { rx: 0, ry: 0 };
+        updateScrollEffects();
+      });
+    }
+
+    // 4. Cursor spotlight on cards
+    document.querySelectorAll('.spotlight').forEach((el) => {
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    // 5. Copy promo code (ORBITXOXO) with file:// fallback
+    const copyBtn = document.getElementById('copy-code');
+    copyBtn.addEventListener('click', () => {
+      const code = 'ORBITXOXO';
+      const done = () => {
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy code';
+          copyBtn.classList.remove('copied');
+        }, 1800);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));
+      } else {
+        fallbackCopy(code, done);
+      }
+    });
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // 6. Modals (About, Privacy, Terms)
+    const MODAL_CONTENT = {
+      about: {
+        title: 'About Orbit',
+        body: '<p>Orbit is an independent cross-platform messaging and calling app designed to stay fast and lightweight across Linux, Windows, and Android.</p><p>Built with a native Tauri desktop shell and real-time voice/video rooms, Orbit focuses on clean UI and everyday speed without unnecessary bloat.</p>'
+      },
+      privacy: {
+        title: 'Privacy Policy',
+        body: '<p>Orbit only collects the account information required to sign you in and deliver your messages and calls to the people you choose to communicate with.</p><p>We do not sell user data, run third-party ad trackers, or share personal messages with advertisers. You may request account deletion at any time.</p>'
+      },
+      terms: {
+        title: 'Terms of Service',
+        body: '<p>By using Orbit, you agree not to use the platform for spam, harassment, illegal activity, or attempts to disrupt the service.</p><p>Orbit is currently provided in active early release (v0.1.x) on an "as-is" basis while features and stability continue to evolve.</p>'
+      }
+    };
+    const backdrop = document.getElementById('modal-backdrop');
+    const mTitle = document.getElementById('modal-title');
+    const mBody = document.getElementById('modal-body');
+
+    document.querySelectorAll('[data-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = MODAL_CONTENT[btn.dataset.modal];
+        if (!item) return;
+        mTitle.textContent = item.title;
+        mBody.innerHTML = item.body;
+        backdrop.classList.add('open');
+      });
+    });
+    document.getElementById('modal-close').addEventListener('click', () => backdrop.classList.remove('open'));
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); });
+
+    // 7. OS detection & GitHub Releases auto-wiring
     function detectOS() {
       const ua = navigator.userAgent || '';
       if (/android/i.test(ua)) return 'android';
@@ -554,9 +1029,8 @@
       if (/linux/i.test(ua)) return 'linux';
       return 'other';
     }
-
     function fmtSize(bytes) {
-      return bytes ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : 'Releases';
+      return bytes ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : 'GitHub Releases';
     }
 
     const os = detectOS();
@@ -564,17 +1038,12 @@
     if (card) card.classList.add('is-os');
 
     fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
-      .then((r) => {
-        if (!r.ok) throw new Error('GitHub API error');
-        return r.json();
-      })
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then((rel) => {
         const tag = rel.tag_name || 'latest';
         document.getElementById('version-line').textContent = `ORBIT ${tag.toUpperCase()} LIVE`;
-
         const assets = rel.assets || [];
         const find = (ext) => assets.find((a) => a.name.toLowerCase().endsWith(ext));
-
         const appimage = find('.appimage');
         const deb = find('.deb');
         const exe = find('.exe');
@@ -585,7 +1054,6 @@
           document.getElementById(id).href = asset.browser_download_url;
           document.getElementById(szId).textContent = fmtSize(asset.size);
         };
-
         wire('dl-appimage', 'sz-appimage', appimage);
         wire('dl-deb', 'sz-deb', deb);
         wire('dl-exe', 'sz-exe', exe);
@@ -593,7 +1061,6 @@
 
         const primary = document.getElementById('primary-dl');
         const meta = document.getElementById('primary-meta');
-
         if (os === 'linux' && appimage) {
           primary.href = appimage.browser_download_url;
           primary.textContent = 'Download for Linux (.AppImage)';
